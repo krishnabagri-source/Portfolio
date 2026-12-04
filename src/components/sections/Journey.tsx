@@ -1,116 +1,218 @@
-import React from 'react';
-import { GraduationCap, Award, Calendar, Sparkles, Milestone, ArrowUpRight } from 'lucide-react';
-import { timelineItems } from '../../data/portfolio';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Award, GraduationCap, Keyboard, Sparkles } from 'lucide-react';
+import { additionalHighlights, timelineItems } from '../../data/portfolio';
 import { SectionHeader } from '../ui/SectionHeader';
-import { Reveal } from '../ui/Reveal';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function Journey() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const spineRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Progressive timeline spine drawing on scroll
+      if (spineRef.current) {
+        gsap.fromTo(
+          spineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.timeline-container',
+              start: 'top 72%',
+              end: 'bottom 78%',
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+
+      // Staggered card & node illumination
+      gsap.utils.toArray<HTMLElement>('.timeline-row').forEach((row) => {
+        const card = row.querySelector('.timeline-card');
+        const node = row.querySelector('.timeline-node');
+
+        if (card) {
+          gsap.fromTo(
+            card,
+            { y: 28, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 82%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        if (node) {
+          gsap.fromTo(
+            node,
+            { scale: 0.75, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: '#141414' },
+            {
+              scale: 1,
+              borderColor: 'rgba(245,245,245,0.75)',
+              backgroundColor: '#F5F5F5',
+              color: '#080808',
+              duration: 0.45,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 76%',
+                once: true,
+              },
+            }
+          );
+        }
+      });
+
+      gsap.fromTo(
+        '.highlight-item',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.highlights-grid',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="journey" className="section-padding scroll-mt-16" aria-labelledby="journey-heading">
-      <div className="container-custom">
+    <section
+      ref={sectionRef}
+      id="journey"
+      className="section-space scroll-mt-16 bg-[#0B0B0B]/55 border-y border-white/[0.06]"
+      aria-labelledby="journey-heading"
+    >
+      <div className="container-editorial">
         <SectionHeader
           id="journey-heading"
+          index="04"
           eyebrow="Chronicle"
-          title="Academic Path &"
-          titleHighlight="Key Milestones"
-          description="Verified academic checkpoints and engineering development along my journey as a computer science undergraduate."
-          align="center"
+          title="Education &"
+          titleAccent="Journey."
+          description="Verified academic progression from secondary school through JEE Main to undergraduate Computer Science & Engineering at MAIT."
         />
 
-        <div className="max-w-3xl mx-auto relative">
-          {/* Vertical Glowing Connector Line */}
+        {/* Progressive Vertical Timeline (Alternating Desktop, Clean Single-Column Mobile) */}
+        <div className="timeline-container relative max-w-5xl mx-auto">
+          {/* Background guide track */}
           <div
-            className="absolute left-4 sm:left-8 top-6 bottom-6 w-0.5 bg-gradient-to-b from-emerald via-emerald/30 to-transparent pointer-events-none"
             aria-hidden="true"
+            className="absolute left-4 md:left-1/2 md:-translate-x-1/2 top-2 bottom-2 w-px bg-white/[0.08]"
           />
 
-          <ol className="space-y-8 sm:space-y-10" aria-label="Education and journey timeline">
-            {timelineItems.map((item, i) => (
-              <Reveal key={item.id} delay={i * 90}>
-                <li className="relative flex items-start gap-4 sm:gap-7 pl-10 sm:pl-20">
-                  {/* Timeline Node Badge */}
-                  <div className="absolute left-0 top-1 flex items-center justify-center">
-                    <div
-                      className={`w-9 h-9 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 border transition-all duration-300 ${
-                        item.highlight
-                          ? 'bg-emerald/15 border-emerald/50 text-emerald shadow-glow-emerald'
-                          : 'bg-card border-white/10 text-emerald-light'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {item.type === 'education' ? (
-                        <GraduationCap size={20} className="sm:w-6 sm:h-6" />
-                      ) : (
-                        <Award size={20} className="sm:w-6 sm:h-6" />
-                      )}
-                    </div>
-                  </div>
+          {/* Progressive Animated Spine */}
+          <div
+            ref={spineRef}
+            aria-hidden="true"
+            className="absolute left-4 md:left-1/2 md:-translate-x-1/2 top-2 bottom-2 w-[1.5px] bg-[#F5F5F5] origin-top"
+          />
 
-                  {/* Milestone Card */}
+          <ol className="space-y-10 sm:space-y-14" aria-label="Academic timeline">
+            {timelineItems.map((item, idx) => {
+              const isLeft = idx % 2 === 0;
+              return (
+                <li
+                  key={item.id}
+                  className="timeline-row relative grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-14 items-start pl-12 md:pl-0"
+                >
+                  {/* Node Marker */}
                   <div
-                    className={`flex-1 p-6 sm:p-7 rounded-2xl bg-card border transition-all duration-300 glass-hover ${
-                      item.highlight
-                        ? 'border-emerald/40 shadow-glow-emerald/30'
-                        : 'border-white/10'
-                    }`}
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-slate-primary font-bold text-base sm:text-lg">
-                            {item.title}
-                          </h3>
-                          {item.highlight && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono font-medium text-emerald bg-emerald/10 px-2 py-0.5 rounded-full border border-emerald/30">
-                              <Sparkles size={10} /> Active
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-emerald-light text-xs sm:text-sm font-mono mt-0.5">
-                          {item.subtitle}
-                        </p>
-                      </div>
-
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-muted w-fit">
-                        <Calendar size={12} className="text-emerald" />
-                        {item.date}
-                      </span>
-                    </div>
-
-                    <p className="text-slate-muted text-xs sm:text-sm leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </li>
-              </Reveal>
-            ))}
-
-            {/* Next Chapter Milestone */}
-            <Reveal delay={timelineItems.length * 90}>
-              <li className="relative flex items-start gap-4 sm:gap-7 pl-10 sm:pl-20">
-                <div className="absolute left-0 top-1 flex items-center justify-center">
-                  <div
-                    className="w-9 h-9 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center flex-shrink-0 border border-dashed border-emerald/30 bg-card/50 text-emerald"
+                    className="timeline-node absolute left-4 md:left-1/2 -translate-x-1/2 top-5 w-8 h-8 rounded-full border border-white/20 bg-[#141414] text-[#F5F5F5] flex items-center justify-center z-10 shadow-[0_0_24px_rgba(245,245,245,0.12)]"
                     aria-hidden="true"
                   >
-                    <Milestone size={20} className="sm:w-6 sm:h-6 opacity-70" />
+                    {item.type === 'education' ? <GraduationCap size={14} /> : <Award size={14} />}
                   </div>
-                </div>
 
-                <div className="flex-1 p-5 sm:p-6 rounded-2xl border border-dashed border-emerald/20 bg-emerald/[0.02]">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-mono uppercase tracking-wider text-emerald">
-                      Upcoming Horizons
-                    </span>
-                    <span className="text-xs font-mono text-slate-muted">2026 & Beyond</span>
+                  {/* Card Alignment (Alternating on Desktop) */}
+                  <div
+                    className={
+                      isLeft
+                        ? 'md:col-start-1 md:text-right'
+                        : 'md:col-start-2 md:text-left'
+                    }
+                  >
+                    <div
+                      className={`timeline-card p-6 sm:p-7 rounded-2xl surface-card ${
+                        item.active ? 'border-white/[0.22]' : ''
+                      }`}
+                    >
+                      <div
+                        className={`flex flex-wrap items-center gap-2.5 mb-3 ${
+                          isLeft ? 'md:justify-end' : 'justify-start'
+                        }`}
+                      >
+                        <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#969696]">
+                          {item.date}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#F5F5F5] text-[#080808] font-semibold">
+                          {item.metric}
+                        </span>
+                        {item.active && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border border-white/20 text-[#F5F5F5]">
+                            <Sparkles size={10} /> Current
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="font-display font-bold text-lg sm:text-xl text-[#F5F5F5] mb-1">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs font-mono text-[#C4C4C4] mb-3">{item.institution}</p>
+                      <p className="text-xs sm:text-sm text-[#969696] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-slate-muted text-xs sm:text-sm leading-relaxed">
-                    Preparing for Summer/Fall software engineering internships, technical hackathons, and high-impact open-source contributions.
-                  </p>
-                </div>
-              </li>
-            </Reveal>
+                </li>
+              );
+            })}
           </ol>
+        </div>
+
+        {/* Additional Verified Highlights Strip (Touch Typing 70+ WPM, DSA Topics, Branch) */}
+        <div className="mt-20 pt-14 border-t border-white/[0.08]">
+          <div className="flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.2em] text-[#969696] mb-6">
+            <Keyboard size={13} className="text-[#C4C4C4]" aria-hidden="true" />
+            <span>Additional Verified Highlights</span>
+          </div>
+
+          <div className="highlights-grid grid grid-cols-1 md:grid-cols-3 gap-5">
+            {additionalHighlights.map((h) => (
+              <div key={h.id} className="highlight-item p-6 rounded-2xl surface-card space-y-2">
+                <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#969696] block">
+                  {h.label}
+                </span>
+                <p className="font-display font-bold text-xl sm:text-2xl text-[#F5F5F5]">
+                  {h.value}
+                </p>
+                <p className="text-xs text-[#969696] leading-relaxed">{h.detail}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

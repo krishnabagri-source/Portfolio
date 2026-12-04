@@ -1,172 +1,204 @@
-import React from 'react';
-import { MapPin, GraduationCap, Cpu, Brain, Award, Sparkles, CheckCircle2, Terminal } from 'lucide-react';
-import { personal } from '../../data/portfolio';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { GraduationCap, MapPin, Terminal } from 'lucide-react';
+import { personal, projects } from '../../data/portfolio';
 import { SectionHeader } from '../ui/SectionHeader';
-import { Reveal } from '../ui/Reveal';
+import { AnimatedCounter } from '../ui/AnimatedCounter';
 
-const engineeringPillars = [
-  {
-    icon: GraduationCap,
-    title: 'Data Structures & Algorithms',
-    desc: 'In-depth problem solving in C++ covering Arrays, Strings, Linked Lists, Stacks, Queues, Hashing, Sorting, Searching, and Recursion.',
-    tags: ['DSA in C++', 'Recursion & Hashing', 'Complexity Analysis'],
-  },
-  {
-    icon: Cpu,
-    title: 'Core Computer Science & OOP',
-    desc: 'Strong foundations in C, C++, and Python with rigorous practice in Object-Oriented Programming and numerical methods.',
-    tags: ['C & C++', 'Python', 'OOP Principles'],
-  },
-  {
-    icon: Brain,
-    title: 'AI/ML & AI-Assisted Prototyping',
-    desc: 'Active interest in Machine Learning and Artificial Intelligence, building impactful functional prototypes with AI-assisted workflows.',
-    tags: ['Machine Learning', 'AI Workflows', 'Numerical Simulation'],
-  },
-];
+gsap.registerPlugin(ScrollTrigger);
 
 export function About() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.about-line-reveal',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 76%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.about-stat-card',
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.about-stats-grid',
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.about-draw-line',
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 1.0,
+          stagger: 0.15,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 75%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="section-padding scroll-mt-16" aria-labelledby="about-heading">
-      <div className="container-custom">
+    <section
+      ref={sectionRef}
+      id="about"
+      className="section-space scroll-mt-16"
+      aria-labelledby="about-heading"
+    >
+      <div className="container-editorial">
         <SectionHeader
           id="about-heading"
-          eyebrow="Profile & Philosophy"
-          title="Engineering Mindset &"
-          titleHighlight="Academic Foundation"
-          description="A look into my background at MAIT, technical philosophy, and dedication to building reliable software."
-          align="center"
+          index="01"
+          eyebrow="About"
+          title={personal.headlineIntro}
+          titleAccent={personal.headlineAccent}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: Academic Credentials & Executive Card */}
-          <div className="lg:col-span-5 space-y-6">
-            <Reveal direction="left">
-              <div className="p-6 sm:p-7 rounded-2xl bg-card border border-white/10 shadow-card glass-hover relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-36 h-36 bg-emerald/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left Column: Editorial Narrative */}
+          <div className="lg:col-span-7 space-y-8">
+            <div className="space-y-6">
+              <p className="about-line-reveal text-xl sm:text-2xl md:text-[26px] font-display font-medium text-[#F5F5F5] leading-[1.35] tracking-[-0.02em]">
+                {personal.bio}
+              </p>
 
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <span className="text-[11px] font-mono uppercase text-emerald tracking-widest block mb-1">
-                      Candidate Profile
-                    </span>
-                    <h3 className="text-slate-primary font-bold text-xl sm:text-2xl">
-                      {personal.name}
-                    </h3>
-                  </div>
-                  <div className="p-2 rounded-xl bg-emerald/10 border border-emerald/25 text-emerald">
-                    <Terminal size={18} />
-                  </div>
+              <div
+                className="about-draw-line h-px w-full bg-white/[0.08] origin-left"
+                aria-hidden="true"
+              />
+
+              <p className="about-line-reveal text-sm sm:text-base md:text-[17px] text-[#969696] leading-[1.75]">
+                {personal.bioExtended}
+              </p>
+            </div>
+
+            {/* Aspirations & Focus Strip */}
+            <div className="about-line-reveal grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="p-5 rounded-2xl surface-card space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#C4C4C4]">
+                  <Terminal size={13} aria-hidden="true" />
+                  <span>Engineering Approach</span>
                 </div>
-
-                <p className="text-slate-muted text-xs sm:text-sm leading-relaxed mb-6">
-                  Undergraduate in Computer Science &amp; Engineering (AIML) at Maharaja Agrasen Institute of Technology. Driven by first-principles problem solving and verified academic excellence.
+                <p className="text-xs sm:text-sm text-[#969696] leading-relaxed">
+                  Writing clean algorithmic logic in C++ and Python, strengthening core computer science fundamentals step by step.
                 </p>
-
-                {/* Verified Academic Credentials */}
-                <div className="space-y-2.5 font-mono text-xs">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                    <span className="text-slate-muted flex items-center gap-2">
-                      <GraduationCap size={15} className="text-emerald" />
-                      MAIT Delhi (B.Tech CSE - AIML)
-                    </span>
-                    <span className="text-emerald-light font-medium">CGPA: 9.25</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                    <span className="text-slate-muted flex items-center gap-2">
-                      <Award size={15} className="text-emerald" />
-                      CBSE Class XII (2025)
-                    </span>
-                    <span className="text-slate-primary font-medium">83.2%</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                    <span className="text-slate-muted flex items-center gap-2">
-                      <Award size={15} className="text-emerald" />
-                      CBSE Class X (2023)
-                    </span>
-                    <span className="text-slate-primary font-medium">88.2%</span>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-white/5 flex items-center gap-2 text-xs text-slate-muted">
-                  <MapPin size={13} className="text-emerald flex-shrink-0" />
-                  <span>Based in {personal.location}</span>
-                </div>
               </div>
-            </Reveal>
 
-            {/* Quick Core Strengths Box */}
-            <Reveal delay={120} direction="left">
-              <div className="p-5 rounded-2xl border border-emerald/20 bg-emerald/[0.03] flex items-start gap-3.5">
-                <Sparkles size={18} className="text-emerald flex-shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <h4 className="text-xs font-mono font-medium text-emerald uppercase tracking-wider">
-                    Core Technical Pillars
-                  </h4>
-                  <p className="text-xs text-slate-muted leading-relaxed">
-                    Foundational mastery in C, C++, Python, rigorous Data Structures &amp; Algorithms, OOP principles, and AI-assisted prototyping.
-                  </p>
+              <div className="p-5 rounded-2xl surface-card space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#C4C4C4]">
+                  <GraduationCap size={13} aria-hidden="true" />
+                  <span>Career Direction</span>
                 </div>
+                <p className="text-xs sm:text-sm text-[#969696] leading-relaxed">
+                  Aspiring Software Engineer exploring AI/ML foundations and seeking real-world engineering opportunities to grow.
+                </p>
               </div>
-            </Reveal>
+            </div>
           </div>
 
-          {/* Right Column: Narrative & Engineering Pillars */}
-          <div className="lg:col-span-7 space-y-6">
-            <Reveal delay={80} direction="right">
-              <div className="p-6 sm:p-7 rounded-2xl bg-card border border-white/10 shadow-card space-y-4">
-                <h3 className="text-slate-primary font-bold text-lg flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald" />
-                  Building Software That Scales
-                </h3>
-                <p className="text-slate-200 leading-relaxed text-sm sm:text-base">
-                  {personal.bio}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  {personal.bioPoints.map((point) => (
-                    <div key={point} className="flex items-start gap-2.5 text-xs text-slate-300">
-                      <CheckCircle2 size={14} className="text-emerald flex-shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
+          {/* Right Column: Statistical Highlights & Verified Academic Card */}
+          <div className="lg:col-span-5 space-y-5">
+            {/* Minimal Staggered Stats Grid */}
+            <div className="about-stats-grid grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="about-stat-card p-4 sm:p-5 rounded-2xl surface-card">
+                <span className="block font-display text-2xl sm:text-3xl font-bold text-[#F5F5F5] tracking-tight">
+                  <AnimatedCounter target={personal.stats.cgpa} decimals={2} />
+                </span>
+                <span className="mt-1 block text-[10px] font-mono uppercase tracking-[0.16em] text-[#969696]">
+                  Current CGPA
+                </span>
               </div>
-            </Reveal>
 
-            {/* Deep-dive Focus Cards */}
-            <div className="space-y-3.5">
-              {engineeringPillars.map(({ icon: Icon, title, desc, tags }, i) => (
-                <Reveal key={title} delay={160 + i * 80} direction="right">
-                  <div className="group p-5 rounded-2xl bg-card border border-white/10 glass-hover transition-all duration-300 hover:border-emerald/30">
-                    <div className="flex items-start gap-4">
-                      <div className="p-2.5 rounded-xl bg-emerald/10 border border-emerald/20 text-emerald flex-shrink-0 group-hover:bg-emerald/20 group-hover:border-emerald/40 transition-colors">
-                        <Icon size={18} aria-hidden="true" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-slate-50 font-bold text-sm sm:text-base mb-1.5 group-hover:text-emerald transition-colors">
-                          {title}
-                        </h4>
-                        <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-3">
-                          {desc}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.04] text-slate-muted border border-white/5"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
+              <div className="about-stat-card p-4 sm:p-5 rounded-2xl surface-card">
+                <span className="block font-display text-2xl sm:text-3xl font-bold text-[#F5F5F5] tracking-tight">
+                  <AnimatedCounter target={personal.stats.graduationYear} from={2020} />
+                </span>
+                <span className="mt-1 block text-[10px] font-mono uppercase tracking-[0.16em] text-[#969696]">
+                  Graduation
+                </span>
+              </div>
+
+              <div className="about-stat-card p-4 sm:p-5 rounded-2xl surface-card">
+                <span className="block font-display text-2xl sm:text-3xl font-bold text-[#F5F5F5] tracking-tight">
+                  0<AnimatedCounter target={projects.length} />
+                </span>
+                <span className="mt-1 block text-[10px] font-mono uppercase tracking-[0.16em] text-[#969696]">
+                  Projects
+                </span>
+              </div>
+            </div>
+
+            {/* Academic Snapshot Card */}
+            <div className="about-line-reveal p-6 rounded-2xl surface-card space-y-5">
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#969696] block mb-1">
+                    Academic Record
+                  </span>
+                  <h3 className="font-display font-semibold text-base sm:text-lg text-[#F5F5F5]">
+                    MAIT, New Delhi
+                  </h3>
+                </div>
+                <span className="px-2.5 py-1 rounded-full border border-white/[0.1] bg-white/[0.03] text-[10px] font-mono text-[#C4C4C4]">
+                  2025–2029
+                </span>
+              </div>
+
+              <dl className="space-y-3 text-xs font-mono">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#969696]">Degree</dt>
+                  <dd className="text-[#F5F5F5] text-right">B.Tech CSE (AI &amp; ML)</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#969696]">JEE Main</dt>
+                  <dd className="text-[#F5F5F5]">96.62 Percentile</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#969696]">CBSE Class XII (2025)</dt>
+                  <dd className="text-[#F5F5F5]">83.2%</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[#969696]">CBSE Class X (2023)</dt>
+                  <dd className="text-[#F5F5F5]">88.2%</dd>
+                </div>
+              </dl>
+
+              <div className="pt-4 border-t border-white/[0.08] flex items-center gap-2 text-xs text-[#969696]">
+                <MapPin size={13} className="text-[#C4C4C4] flex-shrink-0" aria-hidden="true" />
+                <span>{personal.location}</span>
+              </div>
             </div>
           </div>
         </div>

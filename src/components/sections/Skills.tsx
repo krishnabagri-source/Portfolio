@@ -1,190 +1,132 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Code2,
-  Layers,
-  Wrench,
-  BrainCircuit,
-  Database,
-  FileCode2,
-  Zap,
-  Palette,
-  Binary,
-  Table,
+  Cpu,
   GitBranch,
-  Github,
-  Terminal,
-  Send,
-  Network,
-  Box,
-  Globe2,
-  Brain,
-  CheckCircle2,
   Sparkles,
-  Search,
-  Sliders,
+  Terminal,
+  BookOpen,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { skillCategories } from '../../data/portfolio';
+import { skillGroups } from '../../data/portfolio';
 import { SectionHeader } from '../ui/SectionHeader';
-import { Reveal } from '../ui/Reveal';
 
-// Icon mapping for specific technologies
-const skillIconMap: Record<string, LucideIcon> = {
-  C: Code2,
-  'C++': Code2,
-  Python: FileCode2,
-  'Data Structures & Algorithms (DSA)': Network,
-  'Object-Oriented Programming (OOP)': Box,
-  'Numerical Methods': Binary,
-  'Computational Logic': BrainCircuit,
-  Arrays: Table,
-  Strings: FileCode2,
-  'Linked Lists': GitBranch,
-  Stacks: Layers,
-  Queues: Layers,
-  Hashing: Database,
-  Sorting: Sliders,
-  Searching: Search,
-  Recursion: Zap,
-  Git: GitBranch,
-  GitHub: Github,
-  'Visual Studio Code': Code2,
-  'Machine Learning': Brain,
-  'Artificial Intelligence': Sparkles,
-  'Software Development': Terminal,
-  'AI-Assisted Development': BrainCircuit,
-};
+gsap.registerPlugin(ScrollTrigger);
 
-const categoryIcons: Record<string, LucideIcon> = {
-  'Programming Languages': Code2,
-  'Core Computer Science': BrainCircuit,
-  'DSA Topics': Network,
-  'Developer Tools': Wrench,
-  'Interests & Exploration': Brain,
+const groupIcons: Record<string, LucideIcon> = {
+  languages: Code2,
+  tools: GitBranch,
+  'cs-fundamentals': Cpu,
+  learning: BookOpen,
 };
 
 export function Skills() {
-  const [activeTab, setActiveTab] = useState<string>('All');
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const categoriesToDisplay =
-    activeTab === 'All'
-      ? skillCategories
-      : skillCategories.filter((c) => c.name === activeTab);
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.bento-skill-card',
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.bento-skills-grid',
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
 
   return (
-    <section id="skills" className="section-padding scroll-mt-16" aria-labelledby="skills-heading">
-      <div className="container-custom">
+    <section
+      ref={sectionRef}
+      id="skills"
+      className="section-space scroll-mt-16"
+      aria-labelledby="skills-heading"
+    >
+      <div className="container-editorial">
         <SectionHeader
           id="skills-heading"
-          eyebrow="Technical Arsenal"
-          title="Skills &"
-          titleHighlight="Technologies"
-          description="A categorized directory of my verified technical proficiencies, grounded in computer science fundamentals without arbitrary rating bars."
-          align="center"
+          index="03"
+          eyebrow="Capabilities"
+          title="Technical"
+          titleAccent="Foundations."
+          description="Verified personal proficiencies and active learning areas — without arbitrary percentage bars or inflated framework claims."
         />
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
-          {['All', ...skillCategories.map((c) => c.name)].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-xl text-xs font-mono transition-all duration-200 cursor-pointer ${
-                activeTab === tab
-                  ? 'bg-emerald text-black font-semibold shadow-glow-emerald'
-                  : 'bg-card border border-white/5 text-slate-muted hover:text-slate-primary hover:border-white/20'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-          {categoriesToDisplay.map((category, catIdx) => {
-            const HeaderIcon = categoryIcons[category.name] || Terminal;
-
+        {/* Bento Grid */}
+        <div className="bento-skills-grid grid grid-cols-1 md:grid-cols-12 gap-5">
+          {skillGroups.map((group) => {
+            const Icon = groupIcons[group.id] || Terminal;
             return (
-              <Reveal key={category.name} delay={catIdx * 70}>
-                <div className="h-full p-6 sm:p-7 rounded-2xl bg-card border border-white/10 shadow-card glass-hover transition-all duration-300 hover:border-emerald/30 flex flex-col justify-between">
-                  <div>
-                    {/* Category Title Header */}
-                    <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/5">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2.5 rounded-xl bg-emerald/10 border border-emerald/20 text-emerald">
-                          <HeaderIcon size={18} />
-                        </div>
-                        <div>
-                          <h3 className="text-slate-primary font-bold text-base sm:text-lg">
-                            {category.name}
-                          </h3>
-                          <span className="text-[11px] font-mono text-slate-muted">
-                            {category.skills.length} verified competencies
-                          </span>
-                        </div>
-                      </div>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald" />
+              <div
+                key={group.id}
+                onMouseMove={handleCardMouseMove}
+                className={`bento-skill-card bento-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-0.5 ${group.spanClass}`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4 mb-6">
+                    <div>
+                      <h3 className="font-display font-bold text-lg sm:text-xl text-[#F5F5F5]">
+                        {group.title}
+                      </h3>
+                      <p className="text-xs font-mono text-[#969696] mt-1">{group.subtitle}</p>
                     </div>
-
-                    {/* Skill Cards with Icons */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="list">
-                      {category.skills.map((skill) => {
-                        const Icon = skillIconMap[skill] || CheckCircle2;
-                        const isPrimary = ['C++', 'Python', 'React', 'TypeScript', 'FastAPI', 'Data Structures & Algorithms'].includes(skill);
-
-                        return (
-                          <div
-                            key={skill}
-                            role="listitem"
-                            className={`group flex items-center gap-2.5 p-3 rounded-xl text-xs font-mono font-medium transition-all duration-200 cursor-default ${
-                              isPrimary
-                                ? 'bg-emerald/[0.06] border border-emerald/25 text-slate-primary hover:border-emerald/50 hover:bg-emerald/[0.12]'
-                                : 'bg-white/[0.03] border border-white/5 text-slate-muted hover:border-white/20 hover:text-slate-primary hover:bg-white/[0.06]'
-                            }`}
-                          >
-                            <div className={`p-1.5 rounded-lg ${isPrimary ? 'bg-emerald/10 text-emerald' : 'bg-white/5 text-slate-muted group-hover:text-emerald'}`}>
-                              <Icon size={13} />
-                            </div>
-                            <span className="truncate">{skill}</span>
-                          </div>
-                        );
-                      })}
+                    <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#C4C4C4]">
+                      <Icon size={18} aria-hidden="true" />
                     </div>
                   </div>
 
-                  {/* Category Footer Note */}
-                  <div className="mt-7 pt-4 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-muted">
-                    <span className="flex items-center gap-1.5">
-                      <Sparkles size={11} className="text-emerald" /> Tested in Codebases
-                    </span>
-                    <span className="text-emerald-light">Production Standards</span>
+                  <div className="space-y-3">
+                    {group.items.map((item) => (
+                      <div
+                        key={item.name}
+                        className="p-3.5 rounded-2xl bg-[#101010] border border-white/[0.06] hover:border-white/[0.16] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4"
+                      >
+                        <span className="font-display font-semibold text-sm text-[#F5F5F5]">
+                          {item.name}
+                        </span>
+                        {item.detail && (
+                          <span className="text-xs font-mono text-[#969696] sm:text-right">
+                            {item.detail}
+                          </span>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </Reveal>
+              </div>
             );
           })}
         </div>
 
-        {/* Growth & Roadmap Banner */}
-        <Reveal delay={240}>
-          <div className="mt-12 p-6 rounded-2xl border border-emerald/20 bg-gradient-to-r from-emerald/[0.05] via-emerald/[0.02] to-transparent flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald animate-ping flex-shrink-0" />
-              <div>
-                <p className="text-xs font-mono text-emerald uppercase tracking-wider font-semibold">
-                  Active Continuous Learning
-                </p>
-                <p className="text-xs sm:text-sm text-slate-muted">
-                  Deepening expertise in distributed systems, vector database indexing, and C++ template metaprogramming.
-                </p>
-              </div>
-            </div>
-            <span className="text-xs font-mono text-emerald bg-emerald/10 px-3.5 py-1.5 rounded-xl border border-emerald/30 whitespace-nowrap">
-              Target: SWE 2026/27
-            </span>
-          </div>
-        </Reveal>
+        {/* Clarification Banner separating personal mastery vs AI-assisted project stacks */}
+        <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-[#101010] border border-white/[0.06] flex items-start sm:items-center gap-3 text-xs text-[#969696]">
+          <Sparkles size={14} className="text-[#C4C4C4] flex-shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+          <p className="leading-relaxed">
+            <span className="text-[#F5F5F5] font-medium">Honest distinction:</span> Web interfaces for prototypes like SolarSim, TravelPilot, CereBro, and Languistic were developed using AI-assisted tooling and are documented separately from my independent C, C++, Python, and DSA foundations above.
+          </p>
+        </div>
       </div>
     </section>
   );
