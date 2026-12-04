@@ -1,304 +1,192 @@
-import React from 'react';
-import {
-  Github,
-  ExternalLink,
-  Compass,
-  Network,
-  Orbit,
-  MessageSquare,
-  Sparkles,
-  Search,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  Activity,
-  Sliders,
-  ChevronRight,
-  Brain,
-} from 'lucide-react';
-import { projects } from '../../data/portfolio';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, ChevronDown, Github, ExternalLink } from 'lucide-react';
+import { projects, Project } from '../../data/portfolio';
 import { SectionHeader } from '../ui/SectionHeader';
-import { Reveal } from '../ui/Reveal';
-import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
 
-// High-fidelity UI mockups simulating real product screens
-function ProjectScreenshot({ projectId }: { projectId: string }) {
-  switch (projectId) {
-    case 'travelpilot':
+gsap.registerPlugin(ScrollTrigger);
+
+// Monochromatic architectural system previews representing each project's verified architecture
+function ProjectVisual({ project }: { project: Project }) {
+  switch (project.id) {
+    case 'cerebro':
       return (
-        <div className="relative w-full h-full p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-br from-[#0c131a] via-[#091017] to-[#060a0f] text-slate-primary select-none font-sans">
-          {/* App Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-emerald/20 text-emerald flex items-center justify-center">
-                <Compass size={14} />
-              </div>
-              <span className="font-semibold text-xs text-white">TravelPilot AI</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-white/[0.05] border border-white/5 text-[11px] text-slate-muted max-w-[220px] truncate">
-              <Search size={11} className="text-emerald" />
-              <span>Kyoto, Japan — 5 Days</span>
-            </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald/10 text-emerald-light border border-emerald/30">
-              AI Optimized
+        <div className="relative w-full h-full p-5 sm:p-7 flex flex-col justify-between gap-4 bg-[#0E0E0E] select-none">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#C4C4C4]">
+              Adaptive Learning Flow
+            </span>
+            <span className="text-[10px] font-mono text-[#969696] px-2.5 py-0.5 rounded-full border border-white/[0.08]">
+              Prototype Architecture
             </span>
           </div>
 
-          {/* Main Dashboard Preview */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 my-auto py-2">
-            {/* Itinerary Stream */}
-            <div className="sm:col-span-7 space-y-2">
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-emerald-light flex items-center gap-1.5">
-                    <Calendar size={12} /> Day 2: Arashiyama Bamboo Grove
-                  </span>
-                  <span className="text-slate-muted text-[10px] font-mono">09:00 AM</span>
+          <div className="grid grid-cols-2 gap-3 flex-1 content-center py-2">
+            {[
+              { step: '01', label: 'Diagnostic Quiz', note: 'Baseline mapping' },
+              { step: '02', label: 'Mastery Graph', note: 'Concept tracking' },
+              { step: '03', label: 'Study Workflow', note: 'Personalized path' },
+              { step: '04', label: 'Spaced Repetition', note: 'Retention cadence' },
+            ].map((node) => (
+              <div
+                key={node.step}
+                className="p-3.5 rounded-xl bg-[#141414] border border-white/[0.07] flex flex-col justify-between gap-2"
+              >
+                <span className="text-[10px] font-mono text-[#666666]">{node.step}</span>
+                <div>
+                  <p className="text-xs sm:text-sm font-display font-semibold text-[#F5F5F5]">
+                    {node.label}
+                  </p>
+                  <p className="text-[11px] text-[#969696] mt-0.5">{node.note}</p>
                 </div>
-                <p className="text-[11px] text-slate-muted leading-relaxed">
-                  Scenic morning walk through Tenryu-ji gardens. AI suggested departing before 10 AM to avoid crowds.
-                </p>
-                <div className="flex items-center gap-2 pt-1 text-[10px] font-mono text-slate-muted">
-                  <span className="text-emerald">Transit: 18 min train</span>
-                  <span>•</span>
-                  <span>Est. Cost: ¥1,200</span>
-                </div>
               </div>
-
-              <div className="p-2 rounded-lg bg-emerald/5 border border-emerald/20 text-[11px] flex items-center justify-between">
-                <span className="text-slate-primary text-xs flex items-center gap-1.5">
-                  <Sparkles size={12} className="text-emerald" /> Afternoon: Kinkaku-ji (Golden Pavilion)
-                </span>
-                <span className="text-[10px] text-emerald-light font-mono">★ 4.9</span>
-              </div>
-            </div>
-
-            {/* AI Assistant Output Card */}
-            <div className="sm:col-span-5 hidden sm:flex flex-col justify-between p-2.5 rounded-xl bg-black/40 border border-emerald/20 text-[11px]">
-              <div>
-                <span className="text-[10px] font-mono uppercase text-emerald tracking-wider block mb-1">
-                  AI Travel Assistant
-                </span>
-                <p className="text-slate-muted text-[11px] leading-relaxed">
-                  "Weather forecast shows clear skies. Route rearranged to maximize daylight photography."
-                </p>
-              </div>
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-slate-muted">
-                <span>FastAPI + LLM</span>
-                <span className="text-emerald">Budget: $840/$1000</span>
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Bottom telemetry */}
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-muted pt-2 border-t border-white/5">
-            <span>Adaptive Routing Engine</span>
-            <span className="text-emerald-light">5 Days • 14 POIs • Route Synced</span>
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#969696] pt-3 border-t border-white/[0.08]">
+            <span>Learner Progress Visualization</span>
+            <span>AI-Assisted Prototype</span>
           </div>
         </div>
       );
 
-    case 'cerebro':
+    case 'travelpilot':
       return (
-        <div className="relative w-full h-full p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-br from-[#101018] via-[#0d0d14] to-[#07070b] text-slate-primary select-none font-sans">
-          {/* App Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-emerald/20 text-emerald flex items-center justify-center">
-                <Brain size={14} />
-              </div>
-              <span className="font-semibold text-xs text-white">CereBro Adaptive Platform</span>
-            </div>
-            <div className="flex items-center gap-2 text-[10px] font-mono text-emerald bg-emerald/10 border border-emerald/30 px-2.5 py-0.5 rounded-full">
-              <span>Diagnostic Active</span>
-            </div>
+        <div className="relative w-full h-full p-5 sm:p-6 flex flex-col justify-between bg-[#0E0E0E] select-none">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#C4C4C4]">
+              Itinerary Synthesis
+            </span>
+            <span className="text-[10px] font-mono text-[#969696]">Schedule Engine</span>
           </div>
 
-          {/* Main Workspace Preview */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 my-auto py-2">
-            {/* Concept Mastery Tracker */}
-            <div className="sm:col-span-7 space-y-2">
-              <div className="p-2.5 rounded-xl bg-black/40 border border-emerald/30 font-mono text-[11px] space-y-1.5">
-                <div className="text-[10px] text-slate-muted flex items-center justify-between">
-                  <span>Concept Mastery Progress</span>
-                  <span className="text-emerald">Avg: 92%</span>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[10px]">
-                    <span className="text-slate-200">DSA: Recursion & Backtracking</span>
-                    <span className="text-emerald-light">94%</span>
-                  </div>
-                  <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                    <div className="bg-emerald h-full w-[94%]" />
-                  </div>
+          <div className="space-y-2.5 my-auto py-3">
+            {[
+              { label: 'Inputs', desc: 'Destination · Dates · Budget · Preferences' },
+              { label: 'Validation', desc: 'Scheduling conflict checks & timing constraints' },
+              { label: 'Replanning', desc: 'Day-wise itinerary & alternative suggestions' },
+            ].map((row, idx) => (
+              <div
+                key={row.label}
+                className="p-3 rounded-xl bg-[#141414] border border-white/[0.07] flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#969696] block">
+                    Stage 0{idx + 1} · {row.label}
+                  </span>
+                  <p className="text-xs text-[#F5F5F5] truncate mt-0.5">{row.desc}</p>
                 </div>
               </div>
-
-              {/* Spaced Repetition Due Card */}
-              <div className="space-y-1.5 text-[11px]">
-                <div className="p-2 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-between">
-                  <span className="text-slate-primary font-medium text-xs">Diagnostic Quiz: Stacks & Queues</span>
-                  <span className="text-[10px] font-mono text-emerald">Score: 9.5/10</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/5 flex items-center justify-between">
-                  <span className="text-slate-muted text-xs">Spaced Repetition Review</span>
-                  <span className="text-[10px] font-mono text-slate-muted">Scheduled Today</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Recommendations Panel */}
-            <div className="sm:col-span-5 hidden sm:flex flex-col justify-between p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
-              <span className="text-[10px] font-mono uppercase text-slate-muted tracking-wider">
-                Adaptive Workflow
-              </span>
-              <div className="space-y-1.5 my-auto">
-                <span className="text-[10px] text-emerald font-mono block">Recommended Next:</span>
-                <p className="text-[11px] text-slate-200 leading-tight font-medium">
-                  Binary Search Boundary Invariants
-                </p>
-                <span className="text-[9px] text-slate-muted block font-mono">
-                  Personalized based on diagnostic telemetry
-                </span>
-              </div>
-              <div className="text-[10px] font-mono text-emerald pt-1 border-t border-white/5">
-                Mastery Goal: 95%+
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Bottom Status */}
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-muted pt-2 border-t border-white/5">
-            <span>AI-Assisted Educational Prototype</span>
-            <span className="text-emerald">Learner Analytics Synced</span>
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#969696] pt-3 border-t border-white/[0.08]">
+            <span>Dynamic Replanning</span>
+            <span>AI-Assisted Prototype</span>
           </div>
         </div>
       );
 
     case 'solarsim':
       return (
-        <div className="relative w-full h-full p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-br from-[#060b14] via-[#03060c] to-[#010205] text-slate-primary select-none font-sans">
-          {/* App Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-emerald/20 text-emerald flex items-center justify-center">
-                <Sliders size={14} />
-              </div>
-              <span className="font-semibold text-xs text-white">SolarSim Energy Analyzer</span>
-            </div>
-            <div className="flex items-center gap-2 text-[10px] font-mono text-slate-muted">
-              <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10">C++ Engine</span>
-              <span className="px-2 py-0.5 rounded bg-emerald/10 text-emerald border border-emerald/30">Verified</span>
+        <div className="relative w-full h-full p-5 sm:p-6 flex flex-col justify-between bg-[#0E0E0E] select-none">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#C4C4C4]">
+              Numerical Integration
+            </span>
+            <span className="text-[10px] font-mono text-[#F5F5F5]">C++ Core</span>
+          </div>
+
+          {/* Crisp SVG representation of discrete solar curve integration */}
+          <div className="my-auto py-3">
+            <svg viewBox="0 0 320 110" className="w-full h-24 sm:h-28" aria-hidden="true">
+              <defs>
+                <linearGradient id="monoArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#F5F5F5" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#F5F5F5" stopOpacity="0.01" />
+                </linearGradient>
+              </defs>
+              {/* Baseline grid */}
+              <line x1="12" y1="92" x2="308" y2="92" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
+              {[48, 96, 144, 192, 240, 288].map((x) => (
+                <line
+                  key={x}
+                  x1={x}
+                  y1="20"
+                  x2={x}
+                  y2="92"
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeDasharray="3 3"
+                  strokeWidth="1"
+                />
+              ))}
+              {/* Integrated area */}
+              <path
+                d="M 16 92 C 70 86, 110 18, 160 18 C 210 18, 250 86, 304 92 Z"
+                fill="url(#monoArea)"
+              />
+              {/* Curve */}
+              <path
+                d="M 16 92 C 70 86, 110 18, 160 18 C 210 18, 250 86, 304 92"
+                fill="none"
+                stroke="#F5F5F5"
+                strokeWidth="2"
+              />
+              {/* Sample points */}
+              {[
+                [16, 92],
+                [64, 72],
+                [112, 34],
+                [160, 18],
+                [208, 34],
+                [256, 72],
+                [304, 92],
+              ].map(([cx, cy], i) => (
+                <circle key={i} cx={cx} cy={cy} r="3" fill="#F5F5F5" />
+              ))}
+            </svg>
+            <div className="flex items-center justify-between text-[11px] font-mono text-[#C4C4C4] mt-1">
+              <span>Composite Simpson&apos;s 1/3</span>
+              <span className="text-[#969696]">vs. Trapezoidal Rule</span>
             </div>
           </div>
 
-          {/* Numerical Integration Comparison Dashboard */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 my-auto py-2">
-            {/* Energy Curve & Numerical Estimates */}
-            <div className="sm:col-span-7 space-y-2">
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-emerald-light">Composite Simpson's 1/3 Rule</span>
-                  <span className="text-emerald font-mono font-bold text-xs">48.32 kWh</span>
-                </div>
-                <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                  <div className="bg-emerald h-full w-[82%]" />
-                </div>
-                <p className="text-[10px] text-slate-muted leading-tight">
-                  High-order parabolic approximation across 24h discrete solar generation intervals.
-                </p>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-slate-300">Trapezoidal Rule Estimate</span>
-                  <span className="text-slate-300 font-mono text-xs">47.85 kWh</span>
-                </div>
-                <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                  <div className="bg-slate-400 h-full w-[79%]" />
-                </div>
-              </div>
-            </div>
-
-            {/* Numerical Telemetry Box */}
-            <div className="sm:col-span-5 hidden sm:flex flex-col justify-between p-2.5 rounded-xl bg-black/40 border border-emerald/20 text-[11px]">
-              <div>
-                <span className="text-[10px] font-mono uppercase text-emerald tracking-wider block mb-1">
-                  Simulation Metrics
-                </span>
-                <p className="text-slate-muted text-[11px] leading-relaxed">
-                  Discrete solar data evaluated with quadratic curvature correction.
-                </p>
-              </div>
-              <div className="space-y-1 pt-2 border-t border-white/5 text-[10px] font-mono">
-                <div className="flex justify-between">
-                  <span className="text-slate-muted">Error Margin:</span>
-                  <span className="text-emerald">&lt; 0.05%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-muted">Live Demo:</span>
-                  <span className="text-emerald-light truncate">solarsim-ruddy</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom HUD */}
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-muted pt-2 border-t border-white/5">
-            <span>C++ Numerical Methods + AI-Assisted Web</span>
-            <span className="text-emerald">Energy Yield Integration</span>
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#969696] pt-3 border-t border-white/[0.08]">
+            <span>Discrete Dataset Integration</span>
+            <span>Live Interactive Web</span>
           </div>
         </div>
       );
 
     case 'languistic':
       return (
-        <div className="relative w-full h-full p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-br from-[#0c1815] via-[#081210] to-[#040908] text-slate-primary select-none font-sans">
-          {/* App Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-emerald/20 text-emerald flex items-center justify-center">
-                <MessageSquare size={14} />
-              </div>
-              <span className="font-semibold text-xs text-white">Languistic Empathy Engine</span>
+        <div className="relative w-full h-full p-5 sm:p-7 flex flex-col justify-between bg-[#0E0E0E] select-none">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#C4C4C4]">
+              Human-Centered Reframing
+            </span>
+            <span className="text-[10px] font-mono text-[#969696]">Accessibility Prototype</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto py-4">
+            <div className="p-3.5 rounded-xl bg-[#141414] border border-white/[0.07]">
+              <span className="text-[10px] font-mono text-[#666666] uppercase block mb-1">Input</span>
+              <p className="text-xs text-[#969696]">Ambiguous or tense digital phrasing</p>
             </div>
-            <div className="flex items-center gap-2 text-[10px] font-mono">
-              <span className="px-2 py-0.5 rounded bg-emerald/10 text-emerald border border-emerald/30">Friction Score: -78%</span>
+            <div className="p-3.5 rounded-xl bg-[#191919] border border-white/[0.14]">
+              <span className="text-[10px] font-mono text-[#C4C4C4] uppercase block mb-1">Transform</span>
+              <p className="text-xs text-[#F5F5F5]">Empathy &amp; clarity calibration</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#141414] border border-white/[0.07]">
+              <span className="text-[10px] font-mono text-[#666666] uppercase block mb-1">Outcome</span>
+              <p className="text-xs text-[#F5F5F5]">Lower psychological friction</p>
             </div>
           </div>
 
-          {/* Active Conversation Rephrasing Drill */}
-          <div className="space-y-2.5 my-auto py-2">
-            {/* Input Message */}
-            <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs space-y-1">
-              <div className="flex items-center justify-between text-[10px] text-slate-muted font-mono">
-                <span>Original Message (High Friction)</span>
-                <span className="text-rose-400">Blunt Tone</span>
-              </div>
-              <p className="text-slate-primary text-xs">
-                "Your pull request broke the module and needs immediate fixing."
-              </p>
-            </div>
-
-            {/* Empathetic & Clear Rephrasing */}
-            <div className="p-2.5 rounded-xl bg-emerald/10 border border-emerald/30 text-xs space-y-1 ml-3 sm:ml-6">
-              <div className="flex items-center justify-between text-[10px] text-emerald font-mono">
-                <span>Empathetic Rephrase</span>
-                <span className="text-emerald flex items-center gap-1">
-                  <CheckCircle2 size={11} /> Clarity & Empathy Verified
-                </span>
-              </div>
-              <p className="text-slate-primary text-xs leading-relaxed">
-                "Could you take a look at the recent changes in the module? It appears to be running into an unexpected issue, and your insight would be super helpful."
-              </p>
-            </div>
-          </div>
-
-          {/* Psychological Barrier Metrics */}
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-muted pt-2 border-t border-white/5">
-            <span>Human-Centered AI Prototype</span>
-            <span className="text-emerald">github.com/krishnabagri-source/languistic</span>
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#969696] pt-3 border-t border-white/[0.08]">
+            <span>Open-Source Repository</span>
+            <span>AI-Assisted Prototype</span>
           </div>
         </div>
       );
@@ -308,168 +196,295 @@ function ProjectScreenshot({ projectId }: { projectId: string }) {
   }
 }
 
-function ProjectCard({ project, index }: { project: typeof projects[0]; index: number }) {
+function ProjectCard({
+  project,
+  layout,
+}: {
+  project: Project;
+  layout: 'featured' | 'wide' | 'standard';
+}) {
+  const cardRef = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [canTilt, setCanTilt] = useState(false);
+
+  useEffect(() => {
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setCanTilt(hover && !reduced);
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!canTilt || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -py * 4.5, ry: px * 4.5 });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+  };
+
+  const isHorizontal = layout === 'featured' || layout === 'wide';
+
   return (
-    <Reveal delay={index * 80}>
-      <article
-        className="group h-full flex flex-col rounded-2xl bg-card border border-white/10 overflow-hidden shadow-card glass-hover transition-all duration-300 hover:border-emerald/40 hover:-translate-y-1.5"
-        aria-label={`Project: ${project.title}`}
-      >
-        {/* Mock Window Titlebar */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#0a0b12] border-b border-white/10 font-mono text-xs">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald/80" />
+    <article
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      aria-label={`Project: ${project.title}`}
+      className="project-card group rounded-3xl bg-[#141414] border border-white/[0.08] hover:border-white/[0.2] transition-[border-color,background-color] duration-500 overflow-hidden shadow-surface"
+      style={{
+        transform: canTilt
+          ? `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
+          : undefined,
+        transition:
+          tilt.rx === 0 && tilt.ry === 0
+            ? 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease'
+            : 'transform 0.1s ease-out, border-color 0.4s ease',
+      }}
+    >
+      <div className={isHorizontal ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col h-full'}>
+        {/* Visual Container with Mask Reveal & Hover Zoom */}
+        <div
+          className={`project-preview-mask relative overflow-hidden border-white/[0.08] ${
+            isHorizontal
+              ? 'lg:col-span-6 border-b lg:border-b-0 lg:border-r min-h-[260px] sm:min-h-[320px]'
+              : 'border-b h-60 sm:h-64'
+          }`}
+        >
+          <div className="project-preview-parallax w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+            <ProjectVisual project={project} />
           </div>
-          <div className="px-3 py-0.5 rounded-md bg-white/[0.04] border border-white/5 text-[11px] text-slate-muted truncate max-w-[200px]">
-            {project.id}.app/preview
-          </div>
-          <div className="w-8" />
         </div>
 
-        {/* Larger High-Fidelity UI Preview Container */}
-        <div className="relative h-56 sm:h-64 w-full overflow-hidden flex-shrink-0 border-b border-white/10">
-          <ProjectScreenshot projectId={project.id} />
-        </div>
-
-        {/* Content Body */}
-        <div className="flex flex-col flex-1 p-6 sm:p-7">
-          <div className="mb-4">
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <h3 className="text-slate-primary font-bold text-xl sm:text-2xl group-hover:text-emerald transition-colors">
-                {project.title}
-              </h3>
-              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/5 text-slate-muted border border-white/10">
-                0{index + 1}
-              </span>
-            </div>
-            <p className="text-emerald-light text-xs sm:text-sm font-mono font-medium">
-              {project.tagline}
-            </p>
-          </div>
-
-          <p className="text-slate-muted text-xs sm:text-sm leading-relaxed mb-5">
-            {project.description}
-          </p>
-
-          {/* Case Study Structured Breakdown: Problem & Solution */}
-          <div className="space-y-3 mb-6 flex-1 text-xs sm:text-sm">
-            <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-muted block mb-1">
-                The Problem
-              </span>
-              <p className="text-slate-muted text-xs leading-relaxed">{project.problem}</p>
+        {/* Content Body — Essential info always visible without hover */}
+        <div
+          className={`flex flex-col justify-between p-6 sm:p-8 ${
+            isHorizontal ? 'lg:col-span-6' : 'flex-1'
+          }`}
+        >
+          <div>
+            {/* Index & Category */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.18em] text-[#969696]">
+                <span className="text-[#F5F5F5]">{project.index}</span>
+                <span className="text-white/20">/</span>
+                <span>{project.category}</span>
+              </div>
+              {project.featured && (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-[#F5F5F5] text-[#080808] font-semibold">
+                  Featured
+                </span>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-xl bg-emerald/[0.03] border border-emerald/15">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-emerald block mb-1">
-                Architectural Solution
-              </span>
-              <p className="text-slate-muted text-xs leading-relaxed">{project.solution}</p>
+            {/* Title & Tagline */}
+            <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#F5F5F5] tracking-tight mb-1.5">
+              {project.title}
+            </h3>
+            <p className="text-xs sm:text-sm font-mono text-[#C4C4C4] mb-4">{project.tagline}</p>
+
+            {/* Concise Description */}
+            <p className="text-sm text-[#969696] leading-relaxed mb-5">{project.description}</p>
+
+            {/* Problem & Solution */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              <div className="p-3.5 rounded-xl bg-[#101010] border border-white/[0.06]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#666666] block mb-1">
+                  Problem
+                </span>
+                <p className="text-xs text-[#969696] leading-relaxed">{project.problem}</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#101010] border border-white/[0.08]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#C4C4C4] block mb-1">
+                  Solution
+                </span>
+                <p className="text-xs text-[#C4C4C4] leading-relaxed">{project.solution}</p>
+              </div>
             </div>
-          </div>
 
-          {/* Technology Badges */}
-          <div className="flex flex-wrap gap-2 mb-6" role="list" aria-label="Technologies used">
-            {project.tags.map((tag) => (
-              <Badge key={tag} variant="neutral" role="listitem">
-                {tag}
-              </Badge>
-            ))}
-          </div>
-
-          {/* Action Links */}
-          <div className="flex flex-wrap items-center gap-3 mt-auto pt-3 border-t border-white/5">
-            {project.githubUrl ? (
-              <Button
-                as="a"
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="secondary"
-                size="sm"
-                leftIcon={<Github size={14} />}
+            {/* Expandable Architecture / Key Functionality & Contribution */}
+            <div className="mb-5">
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                aria-expanded={expanded}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#C4C4C4] hover:text-[#F5F5F5] transition-colors cursor-pointer"
               >
-                Source Code
-              </Button>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-mono text-slate-muted border border-white/5 bg-white/[0.02]"
-                title="Code repository URL placeholder"
-              >
-                <Github size={13} />
-                Repo Coming Soon
-              </span>
-            )}
+                <span>{expanded ? 'Hide details' : 'Functionality & contribution'}</span>
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
+                />
+              </button>
 
-            {project.liveUrl ? (
-              <Button
-                as="a"
+              {expanded && (
+                <div className="mt-3 p-4 rounded-xl bg-[#0E0E0E] border border-white/[0.07] space-y-3 text-xs">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#969696] block mb-1.5">
+                      Key Functionality
+                    </span>
+                    <ul className="space-y-1 text-[#C4C4C4] list-disc list-inside">
+                      {project.features.map((feat) => (
+                        <li key={feat}>{feat}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="pt-2 border-t border-white/[0.06]">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#969696] block mb-1">
+                      Documented Contribution ({project.developmentNote})
+                    </span>
+                    <p className="text-[#969696] leading-relaxed">{project.contribution}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Project Tech Tags */}
+            <div className="flex flex-wrap gap-1.5 mb-6" role="list" aria-label="Technologies used">
+              {project.tags.map((tag) => (
+                <span
+                  key={tag}
+                  role="listitem"
+                  className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-white/[0.03] text-[#969696] border border-white/[0.08] group-hover:border-white/[0.15] group-hover:text-[#C4C4C4] transition-colors duration-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Links */}
+          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
+            {project.liveUrl && (
+              <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="outline"
-                size="sm"
-                rightIcon={<ExternalLink size={13} />}
-              >
-                Live Demo
-              </Button>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-mono text-slate-muted border border-white/5 bg-white/[0.02]"
-                title="Live deployment URL placeholder"
+                className="group/link inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F5F5] text-[#080808] text-xs font-mono font-semibold hover:bg-white transition-all"
               >
                 <ExternalLink size={13} />
-                Live Demo TBA
+                <span>Live Demo</span>
+                <ArrowUpRight
+                  size={13}
+                  className="transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                />
+              </a>
+            )}
+
+            {project.githubUrl ? (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/link inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.05] border border-white/[0.12] text-[#F5F5F5] text-xs font-mono hover:bg-white/[0.1] hover:border-white/25 transition-all"
+              >
+                <Github size={13} />
+                <span>Repository</span>
+                <ArrowUpRight
+                  size={13}
+                  className="transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                />
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#101010] border border-white/[0.06] text-[11px] font-mono text-[#666666]">
+                <Github size={12} />
+                <span>Repository private / prototype</span>
               </span>
             )}
           </div>
         </div>
-      </article>
-    </Reveal>
+      </div>
+    </article>
   );
 }
 
 export function Projects() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.project-preview-mask').forEach((mask) => {
+        gsap.fromTo(
+          mask,
+          { clipPath: 'inset(8% 0% 8% 0%)', opacity: 0.4 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: mask,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('.project-preview-parallax').forEach((inner) => {
+        gsap.fromTo(
+          inner,
+          { yPercent: -3 },
+          {
+            yPercent: 3,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: inner,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const cerebro = projects.find((p) => p.id === 'cerebro') ?? projects[0];
+  const travelpilot = projects.find((p) => p.id === 'travelpilot') ?? projects[1];
+  const solarsim = projects.find((p) => p.id === 'solarsim') ?? projects[2];
+  const languistic = projects.find((p) => p.id === 'languistic') ?? projects[3];
+
   return (
-    <section id="projects" className="section-padding scroll-mt-16" aria-labelledby="projects-heading">
-      <div className="container-custom">
+    <section
+      ref={sectionRef}
+      id="projects"
+      className="section-space scroll-mt-16 bg-[#0B0B0B]/55 border-y border-white/[0.06]"
+      aria-labelledby="projects-heading"
+    >
+      <div className="container-editorial">
         <SectionHeader
           id="projects-heading"
-          eyebrow="Featured Projects"
-          title="Engineered with"
-          titleHighlight="Purpose"
-          description="Case studies of full-stack web applications, AI systems, and interactive simulations I've architected and implemented."
-          align="center"
+          index="02"
+          eyebrow="Selected Work"
+          title="Featured"
+          titleAccent="Projects."
+          description="An asymmetric showcase of core engineering implementations and AI-assisted prototypes, explicitly separating personal code foundations from AI-assisted builds."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
-          ))}
-        </div>
+        {/* Asymmetric Layout: Featured 12-col CereBro -> 7/5 Split -> Wide 12-col Languistic */}
+        <div className="space-y-6 lg:space-y-8">
+          <ProjectCard project={cerebro} layout="featured" />
 
-        <Reveal delay={250}>
-          <div className="mt-14 sm:mt-16 text-center p-8 rounded-2xl bg-card border border-white/5 max-w-2xl mx-auto">
-            <h4 className="text-slate-primary font-bold text-base sm:text-lg mb-2">
-              Interested in seeing more code & experiments?
-            </h4>
-            <p className="text-slate-muted text-xs sm:text-sm mb-5 leading-relaxed">
-              Explore my GitHub for competitive programming solutions, algorithmic benchmarks, and ongoing development work.
-            </p>
-            <Button
-              as="a"
-              href="https://github.com/krishnabagri"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outline"
-              leftIcon={<Github size={16} />}
-            >
-              Explore GitHub Profile
-            </Button>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <div className="lg:col-span-7 flex">
+              <ProjectCard project={travelpilot} layout="standard" />
+            </div>
+            <div className="lg:col-span-5 flex">
+              <ProjectCard project={solarsim} layout="standard" />
+            </div>
           </div>
-        </Reveal>
+
+          <ProjectCard project={languistic} layout="wide" />
+        </div>
       </div>
     </section>
   );

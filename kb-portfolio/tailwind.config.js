@@ -9,94 +9,65 @@ export default {
   theme: {
     extend: {
       backgroundColor: {
-        base: '#09090F',
+        base: '#080808',
+        secondary: '#101010',
+        card: '#141414',
+        'card-elevated': '#191919',
       },
       ringOffsetColor: {
-        base: '#09090F',
+        base: '#080808',
       },
       colors: {
-        card: '#12131D',
-        'card-hover': '#181A27',
-        emerald: {
-          DEFAULT: '#10B981',
-          light: '#34D399',
-          dark: '#059669',
-          glow: 'rgba(16,185,129,0.15)',
+        void: '#080808',
+        surface: '#101010',
+        card: '#141414',
+        'card-hover': '#1A1A1A',
+        ink: {
+          primary: '#F5F5F5',
+          secondary: '#969696',
+          muted: '#666666',
+          accent: '#C4C4C4',
         },
-        cyan: {
-          DEFAULT: '#38BDF8',
-          light: '#7DD3FC',
-          glow: 'rgba(56,189,248,0.15)',
+        accent: {
+          DEFAULT: '#C4C4C4',
+          light: '#F5F5F5',
+          dim: '#7A7A7A',
         },
-        violet: {
-          DEFAULT: '#8B5CF6',
-          light: '#A78BFA',
-          dark: '#7C3AED',
-          glow: 'rgba(139,92,246,0.15)',
-        },
-        slate: {
-          ...colors.slate,
-          primary: '#F8FAFC',
-          muted: '#94A3B8',
-          subtle: '#64748B',
-          border: '#1E2235',
+        neutral: {
+          ...colors.neutral,
         },
       },
       fontFamily: {
+        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-hero': 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(16,185,129,0.12) 0%, transparent 70%)',
-        'gradient-emerald-cyan': 'linear-gradient(135deg, #10B981, #38BDF8)',
-        'gradient-emerald': 'linear-gradient(135deg, #10B981, #34D399)',
-      },
       animation: {
-        'fade-in': 'fadeIn 0.6s ease-out forwards',
-        'slide-up': 'slideUp 0.6s ease-out forwards',
-        'float': 'float 6s ease-in-out infinite',
+        'fade-in': 'fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards',
         'blink': 'blink 1s step-end infinite',
-        'gradient': 'gradient 8s ease infinite',
-        'pulse-subtle': 'pulseSubtle 4s ease-in-out infinite',
+        'scroll-line': 'scrollLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite',
       },
       keyframes: {
         fadeIn: {
           from: { opacity: '0' },
           to: { opacity: '1' },
         },
-        slideUp: {
-          from: { opacity: '0', transform: 'translateY(24px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-8px)' },
-        },
         blink: {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0' },
         },
-        gradient: {
-          '0%, 100%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
+        scrollLine: {
+          '0%': { transform: 'translateY(-100%)', opacity: '0' },
+          '35%': { opacity: '1' },
+          '100%': { transform: 'translateY(100%)', opacity: '0' },
         },
-        pulseSubtle: {
-          '0%, 100%': { opacity: '0.6', transform: 'scale(1)' },
-          '50%': { opacity: '0.85', transform: 'scale(1.05)' },
-        },
-      },
-      transitionTimingFunction: {
-        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
       },
       boxShadow: {
-        'glow-emerald': '0 0 40px rgba(16,185,129,0.18)',
-        'glow-emerald-lg': '0 0 80px rgba(16,185,129,0.22)',
-        'glow-cyan': '0 0 40px rgba(56,189,248,0.15)',
-        'card': '0 1px 0 rgba(255,255,255,0.05), 0 4px 24px rgba(0,0,0,0.4)',
-        'card-hover': '0 1px 0 rgba(16,185,129,0.2), 0 12px 32px rgba(0,0,0,0.5)',
+        'surface': '0 1px 0 rgba(255,255,255,0.06), 0 12px 36px rgba(0,0,0,0.65)',
+        'surface-hover': '0 1px 0 rgba(255,255,255,0.14), 0 20px 48px rgba(0,0,0,0.8)',
+        'subtle-glow': '0 0 60px rgba(255,255,255,0.06)',
       },
     },
   },
   plugins: [],
-}
+};

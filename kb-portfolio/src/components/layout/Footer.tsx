@@ -1,77 +1,132 @@
-import React from 'react';
-import { Github, Linkedin, Mail, Code2, Heart, ArrowUp } from 'lucide-react';
-import { personal } from '../../data/portfolio';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { personal, socialLinks } from '../../data/portfolio';
+import { Magnetic } from '../ui/Magnetic';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
 
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !footerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.footer-wordmark',
+        { y: '40%', opacity: 0 },
+        {
+          y: '0%',
+          opacity: 1,
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: 'top 90%',
+            once: true,
+          },
+        }
+      );
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   const scrollToTop = () => {
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: number) => void } }).__lenis;
+    if (lenis) {
+      lenis.scrollTo(0);
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="border-t border-white/5 bg-black/40" role="contentinfo">
-      <div className="container-custom py-12">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Brand */}
-          <div className="flex flex-col items-center md:items-start gap-1">
-            <div className="flex items-center gap-2">
-              <Code2 size={16} className="text-emerald" />
-              <span className="font-bold text-slate-primary text-sm">
-                {personal.name.split(' ')[0]}
-                <span className="text-emerald">.dev</span>
+    <footer
+      ref={footerRef}
+      className="relative z-10 border-t border-white/[0.08] bg-[#080808]/60 pt-14 pb-10 overflow-hidden"
+      role="contentinfo"
+    >
+      <div className="container-editorial">
+        {/* Top Row: Info & Social Links + Back To Top */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-12 border-b border-white/[0.06]">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-md border border-white/[0.14] bg-white/[0.03] flex items-center justify-center font-display font-bold text-[11px] text-[#F5F5F5]">
+                {personal.monogram}
+              </span>
+              <span className="font-display font-semibold text-sm text-[#F5F5F5]">
+                {personal.displayName}
               </span>
             </div>
-            <p className="text-slate-muted text-xs">
-              CSE (AIML) Undergrad @ MAIT Delhi • CGPA: 9.25
+            <p className="text-xs font-mono text-[#969696]">
+              B.Tech CSE (AI &amp; ML) @ MAIT, New Delhi • CGPA 9.25
             </p>
           </div>
 
-          {/* Social Links */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-5">
+            {socialLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.url}
+                target={link.icon === 'mail' ? undefined : '_blank'}
+                rel={link.icon === 'mail' ? undefined : 'noopener noreferrer'}
+                className="group inline-flex items-center gap-1 text-xs font-mono text-[#969696] hover:text-[#F5F5F5] transition-colors link-underline"
+              >
+                <span>{link.label}</span>
+                <ArrowUpRight
+                  size={12}
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+            ))}
+
             <a
-              href={personal.githubUrl}
+              href={personal.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub profile"
-              className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 text-slate-muted hover:text-slate-primary hover:border-emerald/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
+              className="group inline-flex items-center gap-1 text-xs font-mono text-[#969696] hover:text-[#F5F5F5] transition-colors link-underline"
             >
-              <Github size={16} />
+              <span>Resume</span>
+              <ArrowUpRight
+                size={12}
+                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </a>
-            <a
-              href={personal.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn profile"
-              className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 text-slate-muted hover:text-emerald hover:border-emerald/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
-            >
-              <Linkedin size={16} />
-            </a>
-            <a
-              href={`mailto:${personal.email}`}
-              aria-label="Send email"
-              className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 text-slate-muted hover:text-emerald-light hover:border-emerald/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
-            >
-              <Mail size={16} />
-            </a>
-          </div>
 
-          {/* Copyright & Back to Top */}
-          <div className="flex items-center gap-4">
-            <p className="text-slate-muted text-xs flex items-center gap-1.5">
-              © {year} {personal.name}. Built with
-              <Heart size={14} className="text-rose-500 fill-rose-500" aria-label="love" />
-            </p>
-
-            <button
-              onClick={scrollToTop}
-              className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 text-slate-muted hover:text-emerald-light hover:border-emerald/40 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald"
-              title="Back to top"
-              aria-label="Scroll back to top"
-            >
-              <ArrowUp size={14} />
-            </button>
+            <Magnetic strength={0.25}>
+              <button
+                type="button"
+                onClick={scrollToTop}
+                aria-label="Back to top"
+                title="Back to top"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141414] border border-white/[0.1] text-xs font-mono text-[#C4C4C4] hover:text-[#F5F5F5] hover:border-white/25 transition-colors cursor-pointer"
+              >
+                <span>Top</span>
+                <ArrowUp size={13} />
+              </button>
+            </Magnetic>
           </div>
+        </div>
+
+        {/* Large Editorial Scroll-Reveal Closing Text */}
+        <div className="py-10 sm:py-12 overflow-hidden" aria-hidden="true">
+          <p
+            className="footer-wordmark font-display font-bold uppercase tracking-[-0.04em] text-white/[0.06] leading-none select-none text-center whitespace-nowrap"
+            style={{ fontSize: 'clamp(2.4rem, 11vw, 9.5rem)' }}
+          >
+            KRISHNA BAGRI
+          </p>
+        </div>
+
+        {/* Bottom Copyright Row */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-[#666666]">
+          <p>© {year} {personal.displayName}. All rights reserved.</p>
+          <p>{personal.location}</p>
         </div>
       </div>
     </footer>
